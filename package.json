@@ -1,0 +1,11 @@
+{
+  "name": "fena-assessment",
+  "private": true,
+  "scripts": {
+    "migrate": "npm --prefix backend run migrate",
+    "seed": "npm --prefix backend run seed",
+    "test": "npm --prefix backend test && npm --prefix frontend test",
+    "test:integration": "npm --prefix backend run test:integration",
+    "dev": "docker compose up -d && npm --prefix backend run build && npm run migrate && node scripts/dev.js"
+  }
+}

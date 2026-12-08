@@ -1,0 +1,23 @@
+{
+  "name": "orders-backend",
+  "private": true,
+  "scripts": {
+    "build": "tsc",
+    "migrate": "npm run build && node dist/src/db/migrate.js",
+    "seed": "npm run build && node dist/src/db/seed.js",
+    "test": "jest --config jest.config.js",
+    "test:integration": "jest --config jest.integration.js --runInBand",
+    "start": "node dist/src/index.js"
+  },
+  "dependencies": {
+    "pg": "^8.13.1"
+  },
+  "devDependencies": {
+    "@types/jest": "^29.5.14",
+    "@types/node": "^20.17.10",
+    "@types/pg": "^8.11.10",
+    "jest": "^29.7.0",
+    "ts-jest": "^29.2.5",
+    "typescript": "^5.7.2"
+  }
+}
