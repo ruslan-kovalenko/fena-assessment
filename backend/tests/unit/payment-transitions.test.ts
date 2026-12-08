@@ -25,9 +25,11 @@ describe("payment transitions", () => {
   });
 
   it("rejects payment after the order has left awaiting payment", () => {
-    for (const orderStatus of ["expired", "paid", "refunded"]) {
+
+    for (const orderStatus of ["expired", "paid", "refunded"] as const) {
       expect(assessPayment({ orderStatus, createdAt: created, asOf: before, outcome: "success" }).allowed).toBe(false);
     }
+
   });
 
   it("still requires a successful payment when the payable total is zero", () => {

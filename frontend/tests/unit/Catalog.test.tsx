@@ -15,6 +15,8 @@ const product: Product = {
 test("shows product facts and refuses a second selection", async () => {
   const added: string[] = [];
   const view = render(<Catalog products={[product]} onAdd={(item) => added.push(item.id)} />);
+  expect(view.container.querySelector(".catalog")).toBeInTheDocument();
+  expect(view.container.querySelector(".card")).toBeInTheDocument();
   expect(screen.getByText("Chair")).toBeInTheDocument();
   expect(screen.getByText("A wooden chair")).toBeInTheDocument();
   expect(screen.getByText("Category: furniture")).toBeInTheDocument();
@@ -31,4 +33,12 @@ test("shows product facts and refuses a second selection", async () => {
   );
   expect(screen.getByRole("alert")).toHaveTextContent("Change the quantity on the checkout screen.");
   expect(added).toEqual(["chair"]);
+});
+
+test("stops the quantity at the available stock", () => {
+  render(<Catalog products={[product]} onAdd={() => undefined} />);
+  const input = screen.getByLabelText("Quantity");
+  expect(input).toHaveAttribute("max", "4");
+  fireEvent.change(input, { target: { value: "9" } });
+  expect(screen.getByLabelText("Quantity")).toHaveValue(4);
 });

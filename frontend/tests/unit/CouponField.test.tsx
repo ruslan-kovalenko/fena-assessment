@@ -10,7 +10,7 @@ test("labels the discount code and reports a refusal", () => {
       coupon="ELEC10"
       preview={null}
       loading={false}
-      message="That discount code has expired. Remove it or enter a current code."
+      errors={{ coupon: "That discount code has expired. Remove it or enter a current code." }}
       onEmail={() => undefined}
       onCoupon={(value) => codes.push(value)}
       onQuantity={() => undefined}
@@ -21,6 +21,7 @@ test("labels the discount code and reports a refusal", () => {
   expect(screen.getByLabelText("Discount code")).toBeInTheDocument();
   fireEvent.change(screen.getByLabelText("Discount code"), { target: { value: "NEW" } });
   expect(codes).toEqual(["NEW"]);
-  expect(screen.getByRole("alert")).toHaveTextContent("expired");
+  const coupon = screen.getByLabelText("Discount code");
+  expect(coupon.closest(".field")?.querySelector(".field-error")).toHaveTextContent("expired");
   expect(screen.queryByRole("heading", { name: /ORD-/ })).not.toBeInTheDocument();
 });

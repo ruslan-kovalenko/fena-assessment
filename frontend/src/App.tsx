@@ -1,12 +1,35 @@
 import { useEffect, useState } from "react";
-import { api, Order, Product } from "./api/client";
+import { ApiError, api, Order, Product } from "./api/client";
+import { CheckoutErrors, checkoutErrorField } from "./checkout-error";
 import { addToDraft, DraftLine } from "./draft";
+import { clampQuantity, stockCeiling } from "./quantity";
 import { Catalog } from "./pages/Catalog";
 import { Checkout, Preview } from "./pages/Checkout";
 import { OrderDetail } from "./pages/OrderDetail";
 import { OrderList } from "./pages/OrderList";
 
 type View = { name: "catalog" } | { name: "checkout" } | { name: "list" } | { name: "detail"; id: string };
+
+function requestLines(current: DraftLine[]) {
+  const lines = current.map((line) => ({ productId: line.productId, quantity: line.quantity }));
+
+  return lines;
+}
+
+function replaceQuantity(current: DraftLine[], productId: string, quantity: number) {
+  const next = current.map((line) =>
+    line.productId === productId ? { ...line, quantity: clampQuantity(quantity, stockCeiling(line)) } : line,
+  );
+
+  return next;
+}
+
+function errorsFrom(error: unknown): CheckoutErrors {
+  const message = error instanceof Error ? error.message : "Check the order and try again.";
+  const field = checkoutErrorField(error instanceof ApiError ? error.code : "");
+
+  return { [field]: message };
+}
 
 export function App() {
   const [view, setView] = useState<View>({ name: "catalog" });
@@ -16,6 +39,7 @@ export function App() {
   const [email, setEmail] = useState("");
   const [coupon, setCoupon] = useState("");
   const [preview, setPreview] = useState<Preview | null>(null);
+  const [checkoutErrors, setCheckoutErrors] = useState<CheckoutErrors>({});
   const [message, setMessage] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
   const [orders, setOrders] = useState<Order[]>([]);
@@ -44,20 +68,20 @@ export function App() {
   async function refreshPreview(next = { email, coupon, draft }) {
     if (!next.email || next.draft.length === 0) return;
     setLoading(true);
-    setMessage(null);
+    setCheckoutErrors({});
     try {
       const body = await api<Preview>("/orders/preview", {
         method: "POST",
         body: JSON.stringify({
           email: next.email,
           couponCode: next.coupon,
-          lines: next.draft.map((line) => ({ productId: line.productId, quantity: line.quantity })),
+          lines: requestLines(next.draft),
         }),
       });
       setPreview(body);
     } catch (error) {
       setPreview(null);
-      setMessage(error instanceof Error ? error.message : "Check the order and try again.");
+      setCheckoutErrors(errorsFrom(error));
     } finally {
       setLoading(false);
     }
@@ -65,20 +89,20 @@ export function App() {
 
   async function place() {
     setLoading(true);
-    setMessage(null);
+    setCheckoutErrors({});
     try {
       const created = await api<Order>("/orders", {
         method: "POST",
         body: JSON.stringify({
           email,
           couponCode: coupon,
-          lines: draft.map((line) => ({ productId: line.productId, quantity: line.quantity })),
+          lines: requestLines(draft),
         }),
       });
       setView({ name: "detail", id: created.id });
       setOrder(created);
     } catch (error) {
-      setMessage(error instanceof Error ? error.message : "The order was not placed. Correct the form and try again.");
+      setCheckoutErrors(errorsFrom(error));
     } finally {
       setLoading(false);
     }
@@ -128,7 +152,7 @@ export function App() {
           coupon={coupon}
           preview={preview}
           loading={loading}
-          message={message}
+          errors={checkoutErrors}
           onEmail={(value) => {
             setEmail(value);
             void refreshPreview({ email: value, coupon, draft });
@@ -138,7 +162,7 @@ export function App() {
             void refreshPreview({ email, coupon: value, draft });
           }}
           onQuantity={(productId, quantity) => {
-            const next = draft.map((line) => (line.productId === productId ? { ...line, quantity } : line));
+            const next = replaceQuantity(draft, productId, quantity);
             setDraft(next);
             void refreshPreview({ email, coupon, draft: next });
           }}

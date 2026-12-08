@@ -1,15 +1,10 @@
 <!--
 Sync Impact Report
-- Version change: unratified template → 1.0.0
+- Version change: 1.0.0 → 1.1.0
 - Modified principles:
-  - [PRINCIPLE_1_NAME] → I. Clean Code
-  - [PRINCIPLE_2_NAME] → II. Simple UX
-  - [PRINCIPLE_3_NAME] → III. Responsive Design
-  - [PRINCIPLE_4_NAME] → IV. Minimal Dependencies
-  - [PRINCIPLE_5_NAME] → V. Jest Unit Testing (SUPREME)
-- Added sections:
-  - Technology Stack
-  - Quality Gates
+  - I. Clean Code (expanded with function size, nesting limits, visual spacing, explicit named domain types, union types, and React loop component extraction)
+  - II. Simple UX (expanded with layout spacing and realistic seed data requirements)
+- Added sections: none
 - Removed sections: none
 - Follow-up TODOs: none
 -->
@@ -21,14 +16,36 @@ Sync Impact Report
 ### I. Clean Code
 
 Code MUST be readable by a reviewer who did not write it. Each module and
-function MUST have one responsibility. Names MUST state what the code does.
-Duplicated logic MUST be extracted once it appears in a second place. Dead
-code, commented-out code, and unused exports MUST NOT be committed. A unit
-MUST be understandable and testable without reconstructing the whole
-application.
+function MUST have one responsibility and stay concise (ideally under
+25–30 lines). Complex service methods (such as order creation, pricing, or
+validation) MUST be decomposed into small, well-named private helper
+methods or pure domain functions. Nesting MUST NOT exceed 2 levels; early
+returns (guard clauses) MUST be used instead of deeply nested `if/else`
+blocks.
 
-Rationale: unclear code hides defects and makes the required Jest suites
-harder to write and trust.
+A blank line MUST be placed before and after loops (`for`, `while`,
+`.forEach`, `.map`) and complex conditional blocks (`if/else`, `switch`) to
+give logical steps visual breathing room.
+
+Inline anonymous object types inside TypeScript interfaces or type aliases
+MUST NOT be used; nested object structures MUST be extracted into named
+domain types (e.g., `OrderLine`, `OrderConfirmation`). Finite states and
+domain fields (such as `orderStatus`, `paymentStatus`, `currency`,
+`deliveryCountry`, and confirmation `status`) MUST be typed as strict
+TypeScript union types rather than plain `string`.
+
+Rendering loops (`.map()`) inside React components MUST extract list item
+markup into dedicated, focused child components (e.g., `ProductItem`,
+`OrderRow`) placed in their own separate component files rather than
+colocating them in the parent component file.
+
+Names MUST state what the code does. Duplicated logic MUST be extracted
+once it appears in a second place. Dead code, commented-out code, and
+unused exports MUST NOT be committed. A unit MUST be understandable and
+testable without reconstructing the whole application.
+
+Rationale: concise, strictly typed, and modular code prevents hidden
+defects and makes the required Jest suites easier to write and trust.
 
 ### II. Simple UX
 
@@ -37,8 +54,15 @@ MUST use plain language. Empty, loading, and error states MUST state what
 happened and the next action the user can take. A new control or step MUST
 change the user's outcome; otherwise it MUST NOT be added.
 
+Interfaces MUST maintain clean visual breathing room with consistent
+padding, margins, and grid or flex gaps between cards, forms, and action
+buttons rather than cramped, unstyled raw HTML elements. Local seed data
+MUST include a realistic catalog (at least 8–12 distinct products across
+available categories with varied stock levels and prices) so catalog
+browsing, coupons, and out-of-stock states can be properly exercised.
+
 Rationale: extra UI increases mistakes and support cost without adding
-capability.
+capability, while cramped layouts or sparse demo data obscure core flows.
 
 ### III. Responsive Design
 
@@ -121,4 +145,4 @@ MUST be removed or explicitly justified in the plan.
 Runtime guidance for day-to-day work is this file:
 `.specify/memory/constitution.md`.
 
-**Version**: 1.0.0 | **Ratified**: 2026-12-07 | **Last Amended**: 2026-12-07
+**Version**: 1.1.0 | **Ratified**: 2026-12-07 | **Last Amended**: 2026-12-08

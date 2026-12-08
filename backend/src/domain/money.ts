@@ -1,7 +1,10 @@
+import { DeliveryCountry } from "./types";
+
 export function roundHalfAwayFromZero(numerator: number, divisor: number): number {
   if (!Number.isInteger(numerator) || numerator < 0 || !Number.isInteger(divisor) || divisor <= 0) {
     throw new Error("Money rounding expects a non-negative integer numerator and a positive integer divisor");
   }
+
   return Math.floor((numerator + Math.floor(divisor / 2)) / divisor);
 }
 
@@ -13,9 +16,11 @@ export function percentOfMinor(amountMinor: number, percentage: number): number 
   return roundHalfAwayFromZero(amountMinor * percentage, 100);
 }
 
-export function vatRatePercent(deliveryCountry: string): number {
+export function vatRatePercent(deliveryCountry: DeliveryCountry): number {
   if (deliveryCountry === "GB") return 20;
+
   if (deliveryCountry === "IE") return 23;
+
   throw new Error("Unsupported delivery country");
 }
 
@@ -31,12 +36,14 @@ export function priceLine(lineNet: number, discountPercentage: number, rate: num
   return { lineNetMinor: lineNet, discountMinor, taxMinor };
 }
 
-export function sumPayable(lines: PricedLine[]): {
+export type OrderTotals = {
   merchandiseMinor: number;
   discountMinor: number;
   taxMinor: number;
   payableMinor: number;
-} {
+};
+
+export function sumPayable(lines: PricedLine[]): OrderTotals {
   const merchandiseMinor = lines.reduce((sum, line) => sum + line.lineNetMinor, 0);
   const discountMinor = lines.reduce((sum, line) => sum + line.discountMinor, 0);
   const taxMinor = lines.reduce((sum, line) => sum + line.taxMinor, 0);

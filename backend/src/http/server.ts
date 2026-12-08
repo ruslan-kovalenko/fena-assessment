@@ -19,7 +19,11 @@ type Handler = (request: http.IncomingMessage, response: http.ServerResponse, ur
 
 async function readJson(request: http.IncomingMessage): Promise<unknown> {
   const chunks: Buffer[] = [];
-  for await (const chunk of request) chunks.push(chunk as Buffer);
+
+  for await (const chunk of request) {
+    chunks.push(chunk as Buffer);
+  }
+
   if (chunks.length === 0) return {};
   return JSON.parse(Buffer.concat(chunks).toString("utf8"));
 }
@@ -34,8 +38,7 @@ function send(response: http.ServerResponse, status: number, body: unknown): voi
   response.end(JSON.stringify(body));
 }
 
-export function createServer(): http.Server {
-  const routes: { method: string; match: RegExp; handle: Handler }[] = [
+const routes: { method: string; match: RegExp; handle: Handler }[] = [
     { method: "GET", match: /^\/products$/, handle: async (_req, res) => send(res, 200, await listProducts()) },
     {
       method: "GET",
@@ -84,32 +87,46 @@ export function createServer(): http.Server {
         );
       },
     },
-  ];
+];
 
+function sendError(response: http.ServerResponse, error: unknown): void {
+  if (error instanceof HttpError) {
+    send(response, error.status, errorBody(error));
+    return;
+  }
+
+  if (error instanceof SyntaxError) {
+    send(response, 400, errorBody(new HttpError(400, "VALIDATION_ERROR", "The request could not be read. Check the form and try again.")));
+    return;
+  }
+
+  console.error(error);
+  send(response, 500, errorBody(new HttpError(500, "INTERNAL", "Something went wrong. Try the action again.")));
+}
+
+async function handle(request: http.IncomingMessage, response: http.ServerResponse): Promise<void> {
+  if (request.method === "OPTIONS") {
+    send(response, 204, {});
+    return;
+  }
+
+  const url = new URL(request.url ?? "/", "http://localhost");
+  const route = routes.find((candidate) => candidate.method === request.method && candidate.match.test(url.pathname));
+
+  if (!route) {
+    send(response, 404, errorBody(new HttpError(404, "NOT_FOUND", "That page was not found. Return to the catalog.")));
+    return;
+  }
+
+  await route.handle(request, response, url);
+}
+
+export function createServer(): http.Server {
   return http.createServer(async (request, response) => {
-    if (request.method === "OPTIONS") {
-      send(response, 204, {});
-      return;
-    }
-    const url = new URL(request.url ?? "/", "http://localhost");
     try {
-      const route = routes.find((candidate) => candidate.method === request.method && candidate.match.test(url.pathname));
-      if (!route) {
-        send(response, 404, errorBody(new HttpError(404, "NOT_FOUND", "That page was not found. Return to the catalog.")));
-        return;
-      }
-      await route.handle(request, response, url);
+      await handle(request, response);
     } catch (error) {
-      if (error instanceof HttpError) {
-        send(response, error.status, errorBody(error));
-        return;
-      }
-      if (error instanceof SyntaxError) {
-        send(response, 400, errorBody(new HttpError(400, "VALIDATION_ERROR", "The request could not be read. Check the form and try again.")));
-        return;
-      }
-      console.error(error);
-      send(response, 500, errorBody(new HttpError(500, "INTERNAL", "Something went wrong. Try the action again.")));
+      sendError(response, error);
     }
   });
 }

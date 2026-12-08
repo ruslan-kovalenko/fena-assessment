@@ -23,6 +23,7 @@ test("shows the saved breakdown without payment buttons", () => {
   expect(screen.getByText("Discount £0.00")).toBeInTheDocument();
   expect(screen.getByText("Tax £4.00")).toBeInTheDocument();
   expect(screen.getByText("Total £24.00")).toBeInTheDocument();
-  expect(screen.getByText("Created 2026-01-01T00:00:00.000Z")).toBeInTheDocument();
+  expect(screen.getByText("Created 2026-01-01")).toBeInTheDocument();
+  expect(screen.getByText("awaiting_payment")).toHaveClass("status-awaiting_payment");
   expect(screen.queryByRole("button", { name: "Simulate successful payment" })).not.toBeInTheDocument();
 });
