@@ -1,7 +1,7 @@
 import http from "http";
-import { pool } from "../../src/db/pool";
-import { migrate } from "../../src/db/migrate";
-import { createServer } from "../../src/http/server";
+import { pool } from "../../src/database/database.provider";
+import { migrate } from "../../src/database/migrate";
+import { createApp } from "../../src/main";
 
 export async function resetDb(): Promise<void> {
   await migrate();
@@ -11,12 +11,12 @@ export async function resetDb(): Promise<void> {
 }
 
 export async function listen(): Promise<{ base: string; close: () => Promise<void> }> {
-  const server = createServer();
-  await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
-  const address = server.address() as { port: number };
+  const app = await createApp();
+  await app.listen(0, "127.0.0.1");
+  const address = app.getHttpServer().address() as { port: number };
   return {
     base: `http://127.0.0.1:${address.port}`,
-    close: () => new Promise((resolve) => server.close(() => resolve())),
+    close: () => app.close(),
   };
 }
 

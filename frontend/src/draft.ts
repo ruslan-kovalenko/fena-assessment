@@ -19,6 +19,10 @@ export function addToDraft(lines: DraftLine[], product: DraftProduct, quantity: 
   const ceiling = stockCeiling(product);
   const nextQuantity = clampQuantity(quantity, ceiling);
 
+  if (ceiling === 0) {
+    return { lines, message: "That product is not available. Choose another product." };
+  }
+
   if (ceiling !== undefined && quantity > ceiling) {
     return { lines, message: "That quantity is above the available stock. Lower the quantity or choose another product." };
   }

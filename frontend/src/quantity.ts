@@ -4,6 +4,8 @@ export type StockLimit = {
 };
 
 export function stockCeiling(item: StockLimit): number | undefined {
+  if (item.inStock <= 0) return 0;
+
   if (item.allowSellingWhenOutOfStock) return undefined;
 
   return item.inStock;

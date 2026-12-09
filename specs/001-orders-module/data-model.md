@@ -2,6 +2,15 @@
 
 Schema details for Postgres. Field rules come from `spec.md`. Money fields are integers in minor units.
 
+The NestJS migration does not add, remove, or rename tables or columns. Migrations already in `backend/migrations` stay the source of the schema. Nest modules only change which provider may run the existing SQL:
+
+| Table | Module that reads or writes it |
+| --- | --- |
+| customers, discount_coupons, products, product_prices | `CatalogModule` reads them. `OrdersModule` reads them while pricing a draft. |
+| orders, order_lines | `OrdersModule` inserts and reads them. `PaymentsModule` and `ExpirationModule` update status columns only. |
+| payment_attempts | `PaymentsModule` inserts them. |
+| confirmations, confirmation_attempts | `NotificationsModule` owns them. `PaymentsModule` inserts the initial `waiting` row in the same transaction as a successful payment, then returns. |
+
 ## Customer
 
 Existing person. The orders module reads this row and does not update it.

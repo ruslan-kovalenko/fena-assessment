@@ -35,6 +35,17 @@ test("shows product facts and refuses a second selection", async () => {
   expect(added).toEqual(["chair"]);
 });
 
+test("blocks adding a product when none remain, including one that may be sold past stock", () => {
+  const soldOut: Product = { ...product, id: "keyboard", name: "Keyboard", inStock: 0, allowSellingWhenOutOfStock: true };
+  const added: string[] = [];
+  render(<Catalog products={[product, soldOut]} onAdd={(item) => added.push(item.id)} />);
+  const soldOutForm = screen.getByRole("heading", { name: "Keyboard" }).closest("form");
+  const add = soldOutForm?.querySelector("button");
+  expect(add).toBeDisabled();
+  fireEvent.click(add!);
+  expect(added).toEqual([]);
+});
+
 test("stops the quantity at the available stock", () => {
   render(<Catalog products={[product]} onAdd={() => undefined} />);
   const input = screen.getByLabelText("Quantity");

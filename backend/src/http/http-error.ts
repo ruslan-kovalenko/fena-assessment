@@ -8,6 +8,6 @@ export class HttpError extends Error {
   }
 }
 
-export function errorBody(error: HttpError): { error: { code: string; message: string } } {
-  return { error: { code: error.code, message: error.message } };
+export function fail(status: number, code: string, message: string): never {
+  throw new HttpError(status, code, message);
 }

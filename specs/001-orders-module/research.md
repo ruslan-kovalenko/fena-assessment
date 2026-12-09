@@ -88,6 +88,38 @@
 
 **Alternatives considered**: Create React App was rejected as unmaintained. A UI framework was rejected as an unnecessary dependency.
 
+## Decision: NestJS application with six modules
+
+**Decision**: Replace the `node:http` server and the `setInterval` worker with one NestJS process. `DatabaseModule`, `CatalogModule`, `OrdersModule`, `PaymentsModule`, `NotificationsModule`, and `ExpirationModule` own the boundaries in [plan.md](./plan.md). Controllers call services. Services call pure domain functions and repositories. An exception filter emits the current `{ error: { code, message } }` body.
+
+**Rationale**: Constitution v1.2.0 requires NestJS. Modules, filters, and lifecycle hooks give a stable place for horizontal scaling without changing the React client or the SQL schema. Keeping domain functions free of Nest means the existing money, coupon, and transition unit tests still run without a container.
+
+**Alternatives considered**: Keeping `node:http` and only adding Nest around it was rejected because the constitution standardizes the backend on NestJS. A microservice per module was rejected because this deployment is one local API process sharing one database.
+
+## Decision: `@nestjs/schedule` at one-second granularity
+
+**Decision**: `ExpirationModule` and `NotificationsModule` register `@Cron(CronExpression.EVERY_SECOND)` jobs. Each job passes `new Date()` into the existing expiry and delivery services. Tests call those services with a chosen `asOf` and do not wait for the cron tick.
+
+**Rationale**: The unpaid window is ten minutes measured to the second. A minute-level cron would expire orders late and break the integration race with payment. `@nestjs/schedule` supplies the cron primitive the constitution migration asks for, including a one-second expression, so the hand-rolled timer can go.
+
+**Alternatives considered**: `@Interval(1000)` was rejected because the migration asks for `@Cron`. A cron of once a minute was rejected because it widens the payment window.
+
+## Decision: DTO validation with class-validator
+
+**Decision**: Request bodies and the lookup email are DTO classes validated with `class-validator` and `class-transformer` before a service runs. Validation failures map to the existing 400 codes (`EMPTY_ORDER`, `INVALID_QUANTITY`, `DUPLICATE_PRODUCT`). JSON that cannot be read returns 400 `VALIDATION_ERROR`, the code the current server already returns.
+
+**Rationale**: Nest controllers otherwise accept untyped bodies and reimplement the same checks inside services. These two packages are the smallest fit for that boundary. They do not replace domain checks for coupons, stock, country, or payment state.
+
+**Alternatives considered**: Manual checks only inside services were rejected because illegal payloads would skip the controller boundary. A second schema library such as Zod was rejected to avoid two validation stacks.
+
+## Decision: Jest plus `@nestjs/testing` for provider tests
+
+**Decision**: Domain unit tests stay plain Jest imports. Services and controllers that need injection are created with `Test.createTestingModule` from `@nestjs/testing`. Repositories and the email sender are mocked in those unit tests. Integration tests boot the Nest application against Postgres or call the same providers with the real `DatabaseModule`. The React Jest suite is not part of this migration.
+
+**Rationale**: Principle V forbids replacing Jest. `@nestjs/testing` is the supported way to unit-test Nest providers without starting HTTP or Postgres for every case.
+
+**Alternatives considered**: Rewriting unit tests as Supertest-only integration tests was rejected because it would drop fast domain and provider tests. A different runner was rejected by the constitution.
+
 ## Decision: Assumptions for gaps left after clarification
 
 **Decision**: Before an order is placed, the shopper can change a line's quantity or remove that line. After placement, lines are fixed. A discount percentage outside the integers 0 through 100 is rejected with a clear message. Customer emails are unique after trimming and lower-casing. The provided seed records are loaded from `backend/seed/data.ts` and are not invented here.

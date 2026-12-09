@@ -59,6 +59,15 @@ export function App() {
     return () => clearInterval(timer);
   }, [view.name, order]);
 
+  function clearCheckout() {
+    setDraft([]);
+    setEmail("");
+    setCoupon("");
+    setPreview(null);
+    setCheckoutErrors({});
+    setNotice(null);
+  }
+
   function add(product: Product, quantity: number) {
     const next = addToDraft(draft, product, quantity);
     setDraft(next.lines);
@@ -99,6 +108,7 @@ export function App() {
           lines: requestLines(draft),
         }),
       });
+      clearCheckout();
       setView({ name: "detail", id: created.id });
       setOrder(created);
     } catch (error) {

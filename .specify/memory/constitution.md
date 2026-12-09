@@ -1,11 +1,11 @@
 <!--
 Sync Impact Report
-- Version change: 1.0.0 → 1.1.0
-- Modified principles:
-  - I. Clean Code (expanded with function size, nesting limits, visual spacing, explicit named domain types, union types, and React loop component extraction)
-  - II. Simple UX (expanded with layout spacing and realistic seed data requirements)
+- Version change: 1.1.0 → 1.2.0
+- Modified principles: none
 - Added sections: none
 - Removed sections: none
+- Modified sections:
+  - Technology Stack (standardized backend framework on NestJS)
 - Follow-up TODOs: none
 -->
 
@@ -106,11 +106,10 @@ stack still do what the specification says.
 
 ## Technology Stack
 
-- Backend MUST be implemented in Node.js and TypeScript.
+- Backend MUST be implemented in Node.js, TypeScript, and NestJS.
 - Frontend MUST be implemented in React.
-- Unit tests for frontend and backend MUST run under Jest.
-- A library or framework outside this stack MUST be justified under
-  Principle IV and MUST NOT displace Jest, React, Node.js, or TypeScript.
+- Unit tests for frontend and backend MUST run under Jest (using `@nestjs/testing` where appropriate on the backend).
+- A library or framework outside this stack MUST be justified under Principle IV and MUST NOT displace Jest, React, Node.js, TypeScript, or NestJS.
 
 ## Quality Gates
 
@@ -145,4 +144,4 @@ MUST be removed or explicitly justified in the plan.
 Runtime guidance for day-to-day work is this file:
 `.specify/memory/constitution.md`.
 
-**Version**: 1.1.0 | **Ratified**: 2026-12-07 | **Last Amended**: 2026-12-08
+**Version**: 1.2.0 | **Ratified**: 2026-12-07 | **Last Amended**: 2026-12-08

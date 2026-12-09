@@ -1,6 +1,6 @@
 # Worker Contract
 
-The worker is a separate local process. It does not serve HTTP. It calls two functions with an `asOf` timestamp. Production passes the current time about once a second. Tests pass any timestamp and do not sleep.
+Expiry and confirmation delivery run inside the NestJS process through `@nestjs/schedule`. They do not serve HTTP. Production cron jobs call the two services below about once a second with the current time. Tests call the same services with any `asOf` timestamp and do not sleep or wait for the cron tick.
 
 ## expireUnpaid(asOf)
 

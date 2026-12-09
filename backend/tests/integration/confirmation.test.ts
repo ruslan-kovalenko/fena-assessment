@@ -1,5 +1,13 @@
-import { pool } from "../../src/db/pool";
-import { deliverDueConfirmations } from "../../src/worker/deliver";
+import { pool } from "../../src/database/database.provider";
+import { EmailSender } from "../../src/notifications/email-sender";
+import { NotificationsRepository } from "../../src/notifications/notifications.repository";
+import { NotificationsService } from "../../src/notifications/notifications.service";
+import { OrdersRepository } from "../../src/orders/orders.repository";
+
+function deliverDueConfirmations(asOf: Date, sender?: EmailSender): Promise<number> {
+  const service = new NotificationsService(new NotificationsRepository(pool), new OrdersRepository(pool));
+  return service.deliverDue(asOf, sender);
+}
 import { insertCustomer, insertProduct, json, listen, resetDb } from "./helpers";
 
 describe("confirmation", () => {

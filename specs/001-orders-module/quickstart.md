@@ -27,9 +27,9 @@ npm test
 npm run test:integration
 ```
 
-`npm test` runs Jest unit tests and does not need Postgres. It covers minor-unit rounding, GB 20 percent and IE 23 percent tax, currency selection, and coupon category rules, including expired codes.
+`npm test` runs Jest unit tests and does not need Postgres. It covers minor-unit rounding, GB 20 percent and IE 23 percent tax, currency selection, and coupon category rules, including expired codes. After the NestJS migration, backend provider and controller unit tests use `@nestjs/testing` with mocked repositories and still run under this same Jest command. Frontend unit tests stay in the frontend Jest project and do not need Nest.
 
-`npm run test:integration` runs Jest against the local database. It covers order creation, illegal payment and refund transitions, a sender failure that leaves the payment paid and the confirmation queued, expiry at a timestamp ten minutes after creation, two concurrent success payments, and a payment racing the expiry worker. Those tests call the worker functions with a chosen timestamp rather than waiting ten minutes.
+`npm run test:integration` runs Jest against the local database. It covers order creation, illegal payment and refund transitions, a sender failure that leaves the payment paid and the confirmation queued, expiry at a timestamp ten minutes after creation, two concurrent success payments, and a payment racing the expiry job. Those tests call the expiry and delivery services with a chosen timestamp rather than waiting ten minutes or waiting for `@Cron`.
 
 ## Run the app
 
@@ -37,7 +37,7 @@ npm run test:integration
 npm run dev
 ```
 
-This starts Postgres if it is not already up, the API, the worker, and the React app. Open the app URL printed by the frontend process.
+This starts Postgres if it is not already up, the NestJS API (including the expiry and confirmation cron jobs), and the React app. The API still listens on port 3000. Open the app URL printed by the frontend process. No frontend file changes are required for the NestJS migration.
 
 ## Manual checks
 

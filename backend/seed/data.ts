@@ -29,7 +29,48 @@ export type SeedProduct = {
 };
 
 // Paste the assessment's provided customers here. Do not invent customer records.
-export const customers: SeedCustomer[] = [];
+export const customers: SeedCustomer[] = [
+  {
+    id: "cust-1",
+    name: "Ada Lovelace",
+    email: "ada@example.com",
+    deliveryCountry: "GB",
+    orderCurrency: "GBP",
+    completedOrdersCount: 0,
+    abandonedOrdersCount: 0,
+    coupons: [
+      {
+        code: "TECH10",
+        expired: false,
+        discountPercentage: 10,
+        category: "electronics",
+      },
+      {
+        code: "OLD20",
+        expired: true,
+        discountPercentage: 20,
+        category: null,
+      },
+    ],
+  },
+  {
+    id: "cust-2",
+    name: "Liam OConnor",
+    email: "liam@example.ie",
+    deliveryCountry: "IE",
+    orderCurrency: "EUR",
+    completedOrdersCount: 2,
+    abandonedOrdersCount: 1,
+    coupons: [
+      {
+        code: "WELCOME15",
+        expired: false,
+        discountPercentage: 15,
+        category: null,
+      },
+    ],
+  },
+];
 
 export const products: SeedProduct[] = [
   {

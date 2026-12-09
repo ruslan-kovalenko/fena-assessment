@@ -1,6 +1,8 @@
 # HTTP API Contract
 
-Base URL is local. The body format is JSON. Money fields are integers in minor units. Status strings are the values in `data-model.md`.
+This contract is frozen for the NestJS migration. Controllers must keep these paths, status codes, and JSON shapes. The React client is not updated to match a new contract.
+
+Base URL is local. The body format is JSON. Money fields are integers in minor units. Status strings are the values in `data-model.md`. Nest's default exception JSON is not used. The exception filter emits the error object below.
 
 Errors use this shape:
 
@@ -8,7 +10,7 @@ Errors use this shape:
 { "error": { "code": "CUSTOMER_NOT_FOUND", "message": "No customer uses that email." } }
 ```
 
-`message` is plain language and names the next step. Validation failures return 400. An unknown order returns 404. An illegal payment, refund, or confirmation action returns 409 and includes the current order.
+`message` is plain language and names the next step. Validation failures return 400. A body that cannot be read as JSON returns 400 `VALIDATION_ERROR`, the same code the current server returns. An unknown order returns 404. An illegal payment, refund, or confirmation action returns 409 and includes the current order.
 
 ## GET /products
 

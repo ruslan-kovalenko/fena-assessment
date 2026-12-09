@@ -1,5 +1,10 @@
-import { pool } from "../../src/db/pool";
-import { expireUnpaid } from "../../src/worker/expire";
+import { pool } from "../../src/database/database.provider";
+import { ExpirationRepository } from "../../src/expiration/expiration.repository";
+import { ExpirationService } from "../../src/expiration/expiration.service";
+
+function expireUnpaid(asOf: Date): Promise<number> {
+  return new ExpirationService(new ExpirationRepository(pool)).expireUnpaid(asOf);
+}
 import { insertCustomer, insertProduct, json, listen, resetDb } from "./helpers";
 
 describe("payment races", () => {

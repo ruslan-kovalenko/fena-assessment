@@ -1,6 +1,6 @@
 import { customers, products, SeedCustomer, SeedProduct } from "../../seed/data";
-import { pool } from "./pool";
 import { migrate } from "./migrate";
+import { pool } from "./database.provider";
 
 async function insertCustomer(customer: SeedCustomer): Promise<void> {
   await pool.query(

@@ -1,4 +1,4 @@
-import { pool } from "../../src/db/pool";
+import { pool } from "../../src/database/database.provider";
 import { insertCustomer, insertProduct, json, listen, resetDb } from "./helpers";
 
 describe("refund", () => {
